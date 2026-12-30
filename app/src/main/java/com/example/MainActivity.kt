@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
@@ -54,6 +55,7 @@ import com.example.ui.CascadeSelectionScreen
 import com.example.ui.FilePreviewDialog
 import com.example.ui.HomeScreen
 import com.example.ui.JointDetailPage
+import com.example.ui.ParcScreen
 import com.example.ui.QualityControlScreen
 import com.example.ui.SearchCategory
 import com.example.ui.SearchEngineScreen
@@ -70,6 +72,7 @@ enum class AppScreen(val title: String) {
     HOME("Accueil WDB"),
     CASCADE("Sélection ISO"),
     SEARCH("Recherche"),
+    PARC("Parc"),
     SYNC("WDB Sync"),
     QUALITY_CONTROL("Qualité WDB")
 }
@@ -97,6 +100,12 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+}
+
+/** Six onglets : libellés sur une seule ligne, même sur un écran de 360 dp. */
+@Composable
+private fun NavLabel(text: String) {
+    Text(text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp, maxLines = 1, softWrap = false)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -207,7 +216,7 @@ fun MainAppScaffold(viewModel: WeldViewModel) {
                     selected = currentScreen == AppScreen.HOME,
                     onClick = { currentScreen = AppScreen.HOME },
                     icon = { Icon(Icons.Default.Home, contentDescription = "Accueil WDB") },
-                    label = { Text("Accueil", fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold) },
+                    label = { NavLabel("Accueil") },
                     modifier = Modifier.testTag("nav_home"),
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = IndustrialNavy900,
@@ -223,7 +232,7 @@ fun MainAppScaffold(viewModel: WeldViewModel) {
                     selected = currentScreen == AppScreen.CASCADE,
                     onClick = { currentScreen = AppScreen.CASCADE },
                     icon = { Icon(Icons.Default.Layers, contentDescription = "Sélection ISO") },
-                    label = { Text("Sélection ISO", fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold) },
+                    label = { NavLabel("ISO") },
                     modifier = Modifier.testTag("nav_cascade"),
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = IndustrialNavy900,
@@ -239,7 +248,7 @@ fun MainAppScaffold(viewModel: WeldViewModel) {
                     selected = currentScreen == AppScreen.SEARCH,
                     onClick = { currentScreen = AppScreen.SEARCH },
                     icon = { Icon(Icons.Default.Search, contentDescription = "Recherche") },
-                    label = { Text("Recherche", fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold) },
+                    label = { NavLabel("Chercher") },
                     modifier = Modifier.testTag("nav_search"),
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = IndustrialNavy900,
@@ -250,12 +259,28 @@ fun MainAppScaffold(viewModel: WeldViewModel) {
                     )
                 )
 
-                // 4. WDB SYNC (Cloud Download & Excel Sync)
+                // 4. PARC (one line per spool)
+                NavigationBarItem(
+                    selected = currentScreen == AppScreen.PARC,
+                    onClick = { currentScreen = AppScreen.PARC },
+                    icon = { Icon(Icons.Default.Inventory2, contentDescription = "Parc") },
+                    label = { NavLabel("Parc") },
+                    modifier = Modifier.testTag("nav_parc"),
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = IndustrialNavy900,
+                        selectedTextColor = ElectricCyanLight,
+                        indicatorColor = ElectricCyanLight,
+                        unselectedIconColor = Color(0xFF94A3B8),
+                        unselectedTextColor = Color(0xFF94A3B8)
+                    )
+                )
+
+                // 5. WDB SYNC (Cloud Download & Excel Sync)
                 NavigationBarItem(
                     selected = currentScreen == AppScreen.SYNC,
                     onClick = { currentScreen = AppScreen.SYNC },
                     icon = { Icon(Icons.Default.CloudSync, contentDescription = "WDB Sync") },
-                    label = { Text("WDB Sync", fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold) },
+                    label = { NavLabel("Sync") },
                     modifier = Modifier.testTag("nav_sync"),
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = IndustrialNavy900,
@@ -266,12 +291,12 @@ fun MainAppScaffold(viewModel: WeldViewModel) {
                     )
                 )
 
-                // 5. QUALITY CONTROL (Tools)
+                // 6. QUALITY CONTROL (Tools)
                 NavigationBarItem(
                     selected = currentScreen == AppScreen.QUALITY_CONTROL,
                     onClick = { currentScreen = AppScreen.QUALITY_CONTROL },
                     icon = { Icon(Icons.Default.Security, contentDescription = "Qualité WDB") },
-                    label = { Text("Qualité", fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold) },
+                    label = { NavLabel("Qualité") },
                     modifier = Modifier.testTag("nav_quality_control"),
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = IndustrialNavy900,
@@ -305,6 +330,11 @@ fun MainAppScaffold(viewModel: WeldViewModel) {
                 )
 
                 AppScreen.SEARCH -> SearchEngineScreen(
+                    viewModel = viewModel,
+                    onSelectJoint = { selectedWeldForDetail = it }
+                )
+
+                AppScreen.PARC -> ParcScreen(
                     viewModel = viewModel,
                     onSelectJoint = { selectedWeldForDetail = it }
                 )

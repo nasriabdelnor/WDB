@@ -7,6 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.DuplicateWeldGroup
 import com.example.data.ExcelInspectionResult
 import com.example.data.Isometric
+import com.example.data.ParcSpool
+import com.example.data.ParcSpools
+import com.example.data.ParcStatus
 import com.example.data.Spool
 import com.example.data.SyncSuccessSummary
 import com.example.data.WeldJoint
@@ -300,6 +303,30 @@ class WeldViewModel(
                 }
             }
         }
+    }.flowOn(Dispatchers.Default)
+    .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5000), initialValue = emptyList())
+
+    // --- Parc : une ligne par spool, état déduit des joints importés ---
+    private val _parcQuery = MutableStateFlow("")
+    val parcQuery: StateFlow<String> = _parcQuery.asStateFlow()
+
+    private val _parcStatusFilter = MutableStateFlow<ParcStatus?>(null)
+    val parcStatusFilter: StateFlow<ParcStatus?> = _parcStatusFilter.asStateFlow()
+
+    fun setParcQuery(query: String) {
+        _parcQuery.value = query
+    }
+
+    fun setParcStatusFilter(status: ParcStatus?) {
+        _parcStatusFilter.value = status
+    }
+
+    val parcSpools: StateFlow<List<ParcSpool>> = allWelds.map(ParcSpools::fromWelds)
+        .flowOn(Dispatchers.Default)
+        .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5000), initialValue = emptyList())
+
+    val parcResults: StateFlow<List<ParcSpool>> = combine(parcSpools, _parcQuery, _parcStatusFilter) { spools, query, status ->
+        spools.filter { (status == null || it.status == status) && ParcSpools.matches(it, query) }
     }.flowOn(Dispatchers.Default)
     .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5000), initialValue = emptyList())
 
